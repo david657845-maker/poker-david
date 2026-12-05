@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>מנהל שולחן Pro</title>
+    <style>
+        :root {
+            --bg: #0b1120;
+            --card: #151f32;
+            --card-light: #26334d;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --blue: #3b82f6;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 92px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #064e3b 0%, #0b1120 100%);
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--card-light);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pot-badge {
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 12px;
+        }
+
+        .blinds-banner {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            border: 1px solid var(--card-light);
+            transition: all 0.3s ease;
+        }
+
+        .blinds-banner.doubled {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: var(--warning);
+        }
+
+        .blinds-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .blinds-info span {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .blinds-info strong {
+            font-size: 1.25rem;
+            color: var(--text);
+        }
+
+        .blinds-banner.doubled .blinds-info strong {
+            color: var(--warning);
+        }
+
+        .blinds-custom-panel {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--card-light);
+            display: none;
+        }
+
+        .blinds-custom-panel.open { display: block; }
+
+        .btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 9px 13px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .btn:active { transform: scale(0.97); }
+        .btn-outline { background: transparent; border: 1px solid var(--card-light); color: var(--text); }
+        .btn-blue { background: var(--blue); color: #fff; }
+        .btn-warning { background: var(--warning); color: #000; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            border: 1px solid var(--card-light);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        input, select {
+            background: var(--bg);
+            border: 1px solid var(--card-light);
+            color: var(--text);
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            width: 100%;
+        }
+
+        /* Friends Chips */
+        .friends-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .friend-pill {
+            background: var(--bg);
+            border: 1px solid var(--card-light);
+            color: var(--text);
+            padding: 5px 10px;
+            border-radius: 16px;
+            font-size: 0.82rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .friend-pill.in-game {
+            border-color: var(--accent);
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent);
+        }
+
+        .player-row {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 11px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--card-light);
+        }
+
+        .player-details { display: flex; flex-direction: column; gap: 3px; }
+        .player-name { font-weight: bold; font-size: 1rem; }
+        .player-stats { font-size: 0.82rem; color: var(--text-muted); }
+        .player-actions { display: flex; gap: 5px; align-items: center; }
+
+        /* Chips & Cashout */
+        .cashout-player-card {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 11px;
+            margin-bottom: 10px;
+            border: 1px solid var(--card-light);
+        }
+
+        .cashout-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--card-light);
+        }
+
+        .chip-count-grid, .chip-settings-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            text-align: center;
+        }
+
+        .chip-count-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .chip-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px dashed rgba(255,255,255,0.7);
+            display: inline-block;
+        }
+
+        .chip-count-item label { font-size: 0.7rem; color: var(--text-muted); }
+        .chip-count-item input { padding: 6px 2px; text-align: center; font-size: 0.92rem; font-weight: bold; }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            font-size: 0.85rem;
+        }
+
+        .summary-table th, .summary-table td {
+            padding: 8px 5px;
+            text-align: right;
+            border-bottom: 1px solid var(--card-light);
+        }
+
+        .summary-table th { color: var(--text-muted); font-weight: 600; }
+        .profit-pos { color: var(--accent); font-weight: bold; }
+        .profit-neg { color: var(--danger); font-weight: bold; }
+        .profit-zero { color: var(--text-muted); }
+
+        .settlement-item {
+            background: var(--bg);
+            padding: 11px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-right: 4px solid var(--accent);
+            font-size: 0.92rem;
+        }
+
+        .alert-box {
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .alert-error { background: rgba(239, 68, 68, 0.2); border: 1px solid var(--danger); color: #fca5a5; }
+        .alert-success { background: rgba(16, 185, 129, 0.2); border: 1px solid var(--accent); color: #6ee7b7; }
+
+        /* Segmented Controls */
+        .seg-group {
+            display: flex;
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 3px;
+            border: 1px solid var(--card-light);
+            margin-bottom: 10px;
+        }
+
+        .seg-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 7px 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .seg-btn.active {
+            background: var(--blue);
+            color: #fff;
+        }
+
+        /* Visual Poker Table (GTO) */
+        .poker-table-visual {
+            position: relative;
+            width: 100%;
+            height: 155px;
+            margin: 12px 0 16px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .table-oval {
+            width: 78%;
+            height: 105px;
+            border-radius: 55px;
+            border: 2px solid var(--blue);
+            background: radial-gradient(circle, rgba(30, 58, 138, 0.28) 0%, rgba(11, 17, 32, 0.9) 100%);
+            box-shadow: 0 0 18px rgba(59, 130, 246, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .seat-node {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--card);
+            border: 2px solid var(--card-light);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            z-index: 2;
+        }
+
+        .seat-node.active {
+            border-color: var(--blue);
+            background: #1d4ed8;
+            color: #fff;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.7);
+            transform: scale(1.08);
+        }
+
+        .dealer-puck {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #facc15;
+            color: #000;
+            font-size: 0.65rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            bottom: -4px;
+            right: -4px;
+        }
+
+        /* 13x13 GTO Matrix */
+        .matrix-wrapper {
+            direction: ltr;
+            width: 100%;
+            margin: 8px 0;
+        }
+
+        .gto-grid {
+            display: grid;
+            grid-template-columns: repeat(13, 1fr);
+            gap: 2px;
+            background: #090d16;
+            padding: 3px;
+            border-radius: 8px;
+            border: 1px solid var(--card-light);
+        }
+
+        .hand-cell {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.58rem;
+            font-weight: 700;
+            border-radius: 2px;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gto-legend {
+            display: flex;
+            justify-content: space-around;
+            background: var(--bg);
+            padding: 8px;
+            border-radius: 8px;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .legend-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 3px;
+            display: inline-block;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+
+        /* Odds Calculator */
+        .board-slots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            direction: ltr;
+        }
+
+        .card-slot {
+            width: 48px;
+            height: 66px;
+            border-radius: 8px;
+            background: linear-gradient(145deg, #e2e8f0, #cbd5e1);
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: #0f172a;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .card-slot.empty {
+            background: linear-gradient(145deg, #334155, #1e293b);
+            color: var(--text-muted);
+        }
+
+        .card-slot.selected-target {
+            border-color: var(--blue);
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.7);
+        }
+
+        .odds-player-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg);
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 1px solid var(--card-light);
+        }
+
+        .deck-grid {
+            direction: ltr;
+            display: grid;
+            grid-template-columns: repeat(13, 1fr);
+            gap: 3px;
+            margin-top: 10px;
+        }
+
+        .deck-card {
+            background: #f8fafc;
+            border-radius: 4px;
+            padding: 4px 1px;
+            text-align: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+            cursor: pointer;
+            line-height: 1.1;
+            user-select: none;
+        }
+
+        .deck-card.used {
+            opacity: 0.18;
+            pointer-events: none;
+        }
+
+        .suit-s { color: #0f172a; }
+        .suit-h { color: #dc2626; }
+        .suit-d { color: #2563eb; }
+        .suit-c { color: #16a34a; }
+
+        .equity-bar-wrap {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            border: 1px solid var(--accent);
+        }
+
+        .equity-bar {
+            height: 14px;
+            border-radius: 7px;
+            background: var(--danger);
+            overflow: hidden;
+            display: flex;
+            margin: 8px 0;
+        }
+
+        /* Bottom Navigation (4 Tabs) */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card);
+            border-top: 1px solid var(--card-light);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 10px 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .nav-item.active { color: var(--accent); }
+        .nav-icon { font-size: 1.2rem; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>♠️ מנהל שולחן Pro</h1>
+    <div class="pot-badge" id="totalPotBadge">קופה: 0 ₪</div>
+</header>
+
+<div class="container">
+    <!-- באנר בליינדים -->
+    <div class="blinds-banner" id="blindsBanner">
+        <div class="blinds-top">
+            <div class="blinds-info">
+                <span id="blindsLabel">בליינדים נוכחיים</span>
+                <strong id="blindsValue">0.5 / 1 ₪</strong>
+            </div>
+            <div style="display:flex; gap:6px;">
+                <button class="btn btn-outline btn-sm" onclick="toggleBlindsEditor()">✏️ סכום</button>
+                <button class="btn btn-warning btn-sm" id="toggleBlindsBtn" onclick="toggleBlinds()">x2</button>
+            </div>
+        </div>
+
+        <div class="blinds-custom-panel" id="blindsEditor">
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px;">הקלד בליינד קטן (SB) וגדול (BB):</div>
+            <div class="input-group" style="margin-bottom:8px;">
+                <input type="number" step="any" id="customSB" placeholder="קטן (SB)">
+                <input type="number" step="any" id="customBB" placeholder="גדול (BB)">
+                <button class="btn btn-sm" onclick="applyManualBlinds()" style="white-space: nowrap;">שמור</button>
+            </div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+                <span style="font-size:0.75rem; color:var(--text-muted);">קיצורים:</span>
+                <button class="btn btn-outline btn-sm" onclick="setCustomBlinds(0.5, 1)">0.5/1</button>
+                <button class="btn btn-outline btn-sm" onclick="setCustomBlinds(1, 2)">1/2</button>
+                <button class="btn btn-outline btn-sm" onclick="setCustomBlinds(2, 4)">2/4</button>
+                <button class="btn btn-outline btn-sm" onclick="setCustomBlinds(2.5, 5)">2.5/5</button>
+                <button class="btn btn-outline btn-sm" onclick="setCustomBlinds(5, 10)">5/10</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== טאב 1: ניהול שולחן וחברים ==================== -->
+    <div id="tab-table" class="tab-content active">
+        <div class="card">
+            <h2>הוספת שחקן לשולחן</h2>
+            <div class="input-group">
+                <input type="text" id="playerNameInput" placeholder="שם השחקן..." onkeypress="if(event.key==='Enter') addPlayer()">
+                <input type="number" id="initialBuyinInput" value="100" style="width:90px;" title="סכום כניסה">
+                <button class="btn" onclick="addPlayer()" style="white-space: nowrap;">+ כניסה</button>
+            </div>
+
+            <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--card-light);">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:0.82rem; color:var(--text-muted);">👥 הוספה מהירה מרשימת החברים:</span>
+                    <button class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:0.75rem;" onclick="addFriendToRoster()">+ חבר קבוע</button>
+                </div>
+                <div class="friends-chips" id="friendsRosterList"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h2 style="margin:0;">שחקנים בשולחן (<span id="playerCount">0</span>)</h2>
+                <button class="btn btn-outline btn-sm" onclick="resetGame()" style="color:var(--danger); border-color:var(--danger);">איפוס ערב</button>
+            </div>
+            <div id="playersList"></div>
+        </div>
+
+        <!-- הגדרת ז'יטונים מתקפלת -->
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="toggleChipSettings()">
+                <h2 style="margin:0;">🪙 ערכי ז'יטונים במזוודה</h2>
+                <span style="color:var(--text-muted); font-size:0.85rem;">לחץ לעריכה ▼</span>
+            </div>
+            <div id="chipSettingsWrap" style="display:none; margin-top:12px;">
+                <div class="chip-settings-row" id="chipValuesConfig"></div>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:10px; line-height:1.5;">
+                    חלוקה מומלצת ל-100₪: 10 לבנים (0.5₪) + 15 אדומים (1₪) + 6 ירוקים (5₪) + 2 שחורים (25₪).
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== טאב 2: סגירת ערב והיסטוריה ==================== -->
+    <div id="tab-cashout" class="tab-content">
+        <div class="card">
+            <h2>ספירת ז'יטונים לכל שחקן</h2>
+            <div id="cashoutInputs"></div>
+            <div id="balanceStatus" style="margin-top:10px;"></div>
+            <button class="btn" style="width:100%; margin-top:6px; font-size:0.98rem;" onclick="calculateSettlement()">חשב רווח/הפסד והעברות</button>
+        </div>
+
+        <div class="card" id="settlementCard" style="display:none;">
+            <h2>📊 מאזן הערב</h2>
+            <div style="overflow-x:auto;">
+                <table class="summary-table">
+                    <thead>
+                        <tr>
+                            <th>שחקן</th>
+                            <th>כניסות</th>
+                            <th>יציאה</th>
+                            <th>רווח / הפסד</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summaryTableBody"></tbody>
+                </table>
+            </div>
+
+            <h2 style="margin-top:16px;">💸 העברות (ביט / פייבוקס)</h2>
+            <div id="settlementResults"></div>
+            
+            <div style="display:flex; gap:8px; margin-top:12px;">
+                <button class="btn btn-outline" style="flex:1;" onclick="copySummary()">📋 העתק לוואטסאפ</button>
+                <button class="btn btn-blue" style="flex:1;" onclick="saveSessionToHistory()">💾 שמור בהיסטוריה</button>
+            </div>
+        </div>
+
+        <!-- טבלת מובילים והיסטוריית משחקים -->
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <h2 style="margin:0;">🏆 טבלת מובילים וסטטיסטיקות</h2>
+                <button class="btn btn-outline btn-sm" style="color:var(--danger); border:none;" onclick="clearHistory()">נקה</button>
+            </div>
+            <div id="leaderboardContainer"></div>
+        </div>
+
+        <div class="card">
+            <h2>📅 היסטוריית ערבים אחרונים</h2>
+            <div id="historyListContainer"></div>
+        </div>
+    </div>
+
+    <!-- ==================== טאב 3: טבלאות GTO / PTO ==================== -->
+    <div id="tab-gto" class="tab-content">
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h2 style="margin:0;" id="gtoHeaderTitle">פתיחה מ-BTN (Open 2.3bb)</h2>
+                <div class="seg-group" style="margin:0; width:130px;">
+                    <button class="seg-btn" id="btnTypePTO" onclick="setGtoType('PTO')">PTO</button>
+                    <button class="seg-btn active" id="btnTypeGTO" onclick="setGtoType('GTO')">GTO</button>
+                </div>
+            </div>
+
+            <!-- מקור טווח: מובנה או הטווחים שלי -->
+            <div class="seg-group">
+                <button class="seg-btn active" id="srcBuiltIn" onclick="setGtoSource('builtin')">טווחים מובנים (Cash)</button>
+                <button class="seg-btn" id="srcCustom" onclick="setGtoSource('custom')">✏️ הטווחים שלי</button>
+            </div>
+
+            <!-- בחירת עומק ערימה -->
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">עומק ערימה (Stack):</div>
+            <div class="seg-group" id="stackSelector">
+                <button class="seg-btn" onclick="setGtoStack('20bb', this)">20 bb</button>
+                <button class="seg-btn" onclick="setGtoStack('40bb', this)">40 bb</button>
+                <button class="seg-btn active" onclick="setGtoStack('100bb', this)">100 bb</button>
+            </div>
+
+            <!-- מטריצת 13x13 -->
+            <div class="matrix-wrapper">
+                <div class="gto-grid" id="gtoMatrixGrid"></div>
+            </div>
+
+            <!-- מקרא ואחוזים -->
+            <div class="gto-legend" id="gtoLegend">
+                <span><span class="legend-dot" style="background:#ef4444;"></span>העלאה <strong id="pctRaise">0%</strong></span>
+                <span><span class="legend-dot" style="background:#10b981;"></span>השוואה <strong id="pctCall">0%</strong></span>
+                <span><span class="legend-dot" style="background:#475569;"></span>קיפול <strong id="pctFold">0%</strong></span>
+            </div>
+
+            <!-- תיבת מידע בלחיצה על יד / עריכה -->
+            <div id="handDetailBox" style="background:var(--bg); padding:9px 12px; border-radius:8px; margin-top:8px; font-size:0.84rem; text-align:center; border:1px solid var(--card-light);">
+                לחץ על משבצת בטבלה כדי לראות אחוזים מדויקים (או לצבוע בטווח אישי)
+            </div>
+        </div>
+
+        <!-- הגדרות תרחיש ועמדה -->
+        <div class="card">
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">תרחיש (Scenario):</div>
+            <div class="seg-group" id="scenarioSelector">
+                <button class="seg-btn active" onclick="setGtoScenario('open', this)">פתיחה (Open)</button>
+                <button class="seg-btn" onclick="setGtoScenario('vs_raise', this)">מול העלאה</button>
+                <button class="seg-btn" onclick="setGtoScenario('vs_3bet', this)">מול 3-Bet</button>
+            </div>
+
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">כמות שחקנים בשולחן:</div>
+            <div class="seg-group" id="tableSizeSelector">
+                <button class="seg-btn active" onclick="setTableSize(6, this)">6 שחקנים</button>
+                <button class="seg-btn" onclick="setTableSize(8, this)">8 שחקנים</button>
+                <button class="seg-btn" onclick="setTableSize(9, this)">9 שחקנים</button>
+            </div>
+
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">העמדה שלך (Hero Position):</div>
+            <div class="seg-group" id="positionButtons" style="flex-wrap:wrap;"></div>
+
+            <!-- שולחן ויזואלי -->
+            <div class="poker-table-visual" id="visualPokerTable">
+                <div class="table-oval">לחץ על עמדה בשולחן<br>להחלפת טווח</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== טאב 4: מחשבון סיכויים (Odds Calculator) ==================== -->
+    <div id="tab-odds" class="tab-content">
+        <div class="card">
+            <h2>🎯 מחשבון סיכויים (Equity)</h2>
+            
+            <!-- קלפי הבורד -->
+            <div style="font-size:0.78rem; color:var(--text-muted); text-align:center; margin-bottom:6px;">קלפי קהילה (פלופ / טרן / ריבר):</div>
+            <div class="board-slots" id="boardSlots"></div>
+
+            <!-- Hero -->
+            <div class="odds-player-row">
+                <div>
+                    <strong style="font-size:1rem;">היד שלך (Hero)</strong>
+                    <div style="font-size:0.78rem; color:var(--text-muted);">לחץ על הקלפים לבחירה</div>
+                </div>
+                <div style="display:flex; gap:8px; direction:ltr;" id="heroSlots"></div>
+            </div>
+
+            <!-- Villain -->
+            <div class="odds-player-row">
+                <div>
+                    <strong style="font-size:1rem;">יריב (Villain)</strong>
+                    <div style="font-size:0.78rem; color:var(--text-muted);" id="villainModeLabel">קלפים ספציפיים</div>
+                </div>
+                <div id="villainSlotsWrap" style="display:flex; gap:8px; direction:ltr;"></div>
+            </div>
+
+            <!-- כפתורי פעולה -->
+            <div style="display:flex; gap:8px; margin-bottom:12px;">
+                <button class="btn btn-outline btn-sm" style="flex:1;" onclick="dealRandomFlop()">🎲 פלופ אקראי</button>
+                <button class="btn btn-outline btn-sm" style="color:var(--warning); border-color:var(--warning);" onclick="clearOddsBoard()">נקה הכל</button>
+                <button class="btn btn-blue btn-sm" style="flex:1.3; font-size:0.92rem;" onclick="calculateEquity()">⚡ חשב אחוזים</button>
+            </div>
+
+            <!-- תוצאות אחוזי פגיעה -->
+            <div id="equityResultBox" style="display:none;" class="equity-bar-wrap">
+                <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:0.95rem;">
+                    <span style="color:var(--accent);" id="heroEqText">Hero: 0%</span>
+                    <span style="color:var(--text-muted); font-size:0.82rem;" id="tieEqText">תיקו: 0%</span>
+                    <span style="color:var(--danger);" id="villainEqText">Villain: 0%</span>
+                </div>
+                <div class="equity-bar">
+                    <div id="heroEqBar" style="background:var(--accent); width:50%; transition:0.3s;"></div>
+                    <div id="tieEqBar" style="background:#64748b; width:0%; transition:0.3s;"></div>
+                </div>
+                <div style="font-size:0.76rem; color:var(--text-muted); text-align:center;" id="simDetailsText"></div>
+            </div>
+
+            <!-- בחירת קלפים או בחירת טווח ליריב -->
+            <div class="seg-group" style="margin-top:12px;">
+                <button class="seg-btn active" id="oddsModeCards" onclick="setVillainMode('cards')">בחר קלפים (52)</button>
+                <button class="seg-btn" id="oddsModeRange" onclick="setVillainMode('range')">בחר טווח ליריב (Range)</button>
+            </div>
+
+            <!-- מקלדת 52 קלפים -->
+            <div id="deckPickerWrap">
+                <div class="deck-grid" id="deckGrid"></div>
+            </div>
+
+            <!-- בחירת טווח ליריב -->
+            <div id="villainRangePickerWrap" style="display:none;">
+                <div class="input-group">
+                    <select id="villainRangeSelect" onchange="updateVillainMiniRange()">
+                        <option value="LJ_open">פתיחה מ-LJ (טווח הדוק ~18%)</option>
+                        <option value="HJ_open">פתיחה מ-HJ (~23%)</option>
+                        <option value="CO_open">פתיחה מ-CO (~30%)</option>
+                        <option value="BTN_open" selected>פתיחה מ-BTN (~48%)</option>
+                        <option value="BB_defend">הגנה מ-BB מול פתיחה (~52%)</option>
+                        <option value="3BET_tight">טווח 3-Bet חזק (QQ+, AK, AQs)</option>
+                    </select>
+                </div>
+                <div class="matrix-wrapper">
+                    <div class="gto-grid" id="villainMiniGrid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- תפריט ניווט תחתון -->
+<nav class="nav-bar">
+    <button class="nav-item active" onclick="switchTab('table', this)">
+        <span class="nav-icon">🎲</span>
+        <span>השולחן</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('cashout', this)">
+        <span class="nav-icon">💸</span>
+        <span>סגירה והיסטוריה</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('gto', this)">
+        <span class="nav-icon">📊</span>
+        <span>טבלאות GTO</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('odds', this)">
+        <span class="nav-icon">🎯</span>
+        <span>מחשבון סיכויים</span>
+    </button>
+</nav>
+
+<script>
+    /* =========================================================================
+       1. ניהול מצב, שולחן, חברים והיסטוריה (LocalStorage)
+    ========================================================================= */
+    const defaultChipTypes = [
+        { id: 'white', name: 'לבן', color: '#f8fafc', value: 0.5 },
+        { id: 'red', name: 'אדום', color: '#ef4444', value: 1 },
+        { id: 'green', name: 'ירוק', color: '#10b981', value: 5 },
+        { id: 'blue', name: 'כחול', color: '#3b82f6', value: 10 },
+        { id: 'black', name: 'שחור', color: '#1e293b', value: 25 }
+    ];
+
+    const defaultFriends = ["דוד", "ניב", "ורולקר", "שנהב", "רועי", "יניב", "יוסי גריאני", "סרויה"];
+
+    let state = JSON.parse(localStorage.getItem('pokerNightProState_v2')) || {
+        players: [],
+        blindsDoubled: false,
+        sb: 0.5,
+        bb: 1,
+        chipTypes: defaultChipTypes,
+        friends: defaultFriends,
+        history: [],
+        customRanges: {}
+    };
+
+    function saveState() {
+        localStorage.setItem('pokerNightProState_v2', JSON.stringify(state));
+        renderAll();
+    }
+
+    function toggleChipSettings() {
+        const el = document.getElementById('chipSettingsWrap');
+        el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // --- בליינדים ---
+    function toggleBlindsEditor() {
+        const editor = document.getElementById('blindsEditor');
+        editor.classList.toggle('open');
+        if (editor.classList.contains('open')) {
+            document.getElementById('customSB').value = state.sb;
+            document.getElementById('customBB').value = state.bb;
+        }
+    }
+
+    function setCustomBlinds(sb, bb) {
+        state.sb = sb;
+        state.bb = bb;
+        state.blindsDoubled = false;
+        document.getElementById('blindsEditor').classList.remove('open');
+        saveState();
+    }
+
+    function applyManualBlinds() {
+        const sb = parseFloat(document.getElementById('customSB').value);
+        const bb = parseFloat(document.getElementById('customBB').value);
+        if (isNaN(sb) || isNaN(bb) || sb <= 0 || bb <= 0) return alert("הזן סכומים תקינים");
+        setCustomBlinds(sb, bb);
+    }
+
+    function toggleBlinds() {
+        state.blindsDoubled = !state.blindsDoubled;
+        saveState();
+    }
+
+    // --- חברים ושחקנים ---
+    function addFriendToRoster() {
+        const name = prompt("הזן שם חבר להוספה לרשימה הקבועה:");
+        if (!name || !name.trim()) return;
+        const clean = name.trim();
+        if (!state.friends.includes(clean)) {
+            state.friends.push(clean);
+            saveState();
+        }
+    }
+
+    function toggleFriendInGame(name) {
+        const existing = state.players.find(p => p.name === name);
+        if (existing) {
+            alert(`${name} כבר יושב בשולחן!`);
+            return;
+        }
+        const amount = parseFloat(document.getElementById('initialBuyinInput').value) || 100;
+        state.players.push({
+            id: Date.now() + Math.random(),
+            name: name,
+            buyInsCount: 1,
+            totalInvested: amount,
+            chipCounts: { white: 0, red: 0, green: 0, blue: 0, black: 0 }
+        });
+        saveState();
+    }
+
+    function addPlayer() {
+        const nameInput = document.getElementById('playerNameInput');
+        const buyinInput = document.getElementById('initialBuyinInput');
+        const name = nameInput.value.trim();
+        const amount = parseFloat(buyinInput.value) || 100;
+        if (!name) return;
+
+        if (!state.friends.includes(name)) state.friends.push(name);
+
+        state.players.push({
+            id: Date.now() + Math.random(),
+            name: name,
+            buyInsCount: 1,
+            totalInvested: amount,
+            chipCounts: { white: 0, red: 0, green: 0, blue: 0, black: 0 }
+        });
+
+        nameInput.value = '';
+        saveState();
+    }
+
+    function addRebuy(id, amount = 100) {
+        const player = state.players.find(p => p.id === id);
+        if (!player) return;
+        player.buyInsCount += 1;
+        player.totalInvested += amount;
+        saveState();
+    }
+
+    function customRebuy(id) {
+        const amountStr = prompt("סכום כניסה נוספת (בשקלים):", "100");
+        if (!amountStr) return;
+        const amount = parseFloat(amountStr);
+        if (isNaN(amount) || amount <= 0) return alert("סכום לא תקין");
+        addRebuy(id, amount);
+    }
+
+    function removePlayer(id) {
+        if (!confirm("להסיר את השחקן מהשולחן?")) return;
+        state.players = state.players.filter(p => p.id !== id);
+        saveState();
+    }
+
+    function updateChipValue(chipId, newVal) {
+        const chip = state.chipTypes.find(c => c.id === chipId);
+        if (chip) {
+            chip.value = parseFloat(newVal) || 0;
+            localStorage.setItem('pokerNightProState_v2', JSON.stringify(state));
+            renderCashoutInputs();
+        }
+    }
+
+    function getPlayerCashOut(player) {
+        let sum = 0;
+        state.chipTypes.forEach(chip => {
+            const count = parseInt(player.chipCounts[chip.id]) || 0;
+            sum += count * chip.value;
+        });
+        return Math.round(sum * 100) / 100;
+    }
+
+    function updatePlayerChipCount(playerId, chipId, countVal) {
+        const player = state.players.find(p => p.id === playerId);
+        if (!player) return;
+        player.chipCounts[chipId] = parseInt(countVal) || 0;
+        localStorage.setItem('pokerNightProState_v2', JSON.stringify(state));
+        const totalEl = document.getElementById(`player-cashout-total-${playerId}`);
+        if (totalEl) totalEl.innerText = `${getPlayerCashOut(player)} ₪`;
+        checkBalance();
+    }
+
+    function resetGame() {
+        if (!confirm("לאפס את השולחן ולהתחיל ערב חדש?")) return;
+        state.players = [];
+        state.blindsDoubled = false;
+        document.getElementById('settlementCard').style.display = 'none';
+        saveState();
+    }
+
+    function switchTab(tabName, btnEl) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + tabName).classList.add('active');
+        btnEl.classList.add('active');
+        if (tabName === 'cashout') {
+            renderCashoutInputs();
+            renderLeaderboardAndHistory();
+        }
+        if (tabName === 'gto') renderGtoView();
+        if (tabName === 'odds') renderOddsView();
+    }
+
+    function renderAll() {
+        const totalPot = state.players.reduce((sum, p) => sum + p.totalInvested, 0);
+        document.getElementById('totalPotBadge').innerText = `קופה: ${totalPot} ₪`;
+        document.getElementById('playerCount').innerText = state.players.length;
+
+        // בליינדים
+        const banner = document.getElementById('blindsBanner');
+        const label = document.getElementById('blindsLabel');
+        const val = document.getElementById('blindsValue');
+        const btn = document.getElementById('toggleBlindsBtn');
+        let activeSB = Math.round((state.blindsDoubled ? state.sb * 2 : state.sb) * 100) / 100;
+        let activeBB = Math.round((state.blindsDoubled ? state.bb * 2 : state.bb) * 100) / 100;
+
+        if (state.blindsDoubled) {
+            banner.classList.add('doubled');
+            label.innerText = "🔥 בליינדים כפולים (x2)";
+            btn.innerText = "החזר רגיל";
+            btn.className = "btn btn-outline btn-sm";
+        } else {
+            banner.classList.remove('doubled');
+            label.innerText = "בליינדים נוכחיים";
+            btn.innerText = "x2";
+            btn.className = "btn btn-warning btn-sm";
+        }
+        val.innerText = `${activeSB} / ${activeBB} ₪`;
+
+        // רשימת חברים מהירה
+        const rosterDiv = document.getElementById('friendsRosterList');
+        rosterDiv.innerHTML = state.friends.map(name => {
+            const inGame = state.players.some(p => p.name === name);
+            return `<span class="friend-pill ${inGame ? 'in-game' : ''}" onclick="toggleFriendInGame('${name.replace(/'/g, "\\'")}')">
+                ${inGame ? '✓' : '+'} ${name}
+            </span>`;
+        }).join('');
+
+        // שחקנים בשולחן
+        const list = document.getElementById('playersList');
+        if (state.players.length === 0) {
+            list.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:16px; font-size:0.9rem;">לחץ על שמות החברים למעלה כדי להושיב אותם בשולחן</div>`;
+        } else {
+            list.innerHTML = state.players.map(p => `
+                <div class="player-row">
+                    <div class="player-details">
+                        <span class="player-name">${p.name}</span>
+                        <span class="player-stats">כניסות: <strong>${p.buyInsCount}</strong> | בקופה: <strong style="color:var(--text)">${p.totalInvested} ₪</strong></span>
+                    </div>
+                    <div class="player-actions">
+                        <button class="btn btn-sm" onclick="addRebuy(${p.id}, 100)">+100₪</button>
+                        <button class="btn btn-outline btn-sm" onclick="customRebuy(${p.id})">+אחר</button>
+                        <button class="btn btn-outline btn-sm" style="color:var(--danger); border:none;" onclick="removePlayer(${p.id})">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // הגדרות ז'יטונים
+        const configDiv = document.getElementById('chipValuesConfig');
+        configDiv.innerHTML = state.chipTypes.map(c => `
+            <div class="chip-count-item">
+                <span class="chip-dot" style="background:${c.color};"></span>
+                <label>${c.name}</label>
+                <input type="number" step="any" value="${c.value}" onchange="updateChipValue('${c.id}', this.value)">
+            </div>
+        `).join('');
+    }
+
+    function renderCashoutInputs() {
+        const container = document.getElementById('cashoutInputs');
+        if (state.players.length === 0) {
+            container.innerHTML = `<div style="color:var(--text-muted); font-size:0.9rem;">אין שחקנים פעילים בשולחן כרגע.</div>`;
+            return;
+        }
+        container.innerHTML = state.players.map(p => `
+            <div class="cashout-player-card">
+                <div class="cashout-header">
+                    <div>
+                        <span style="font-weight:bold;">${p.name}</span>
+                        <span style="font-size:0.8rem; color:var(--text-muted); margin-right:6px;">(נכנס ב-${p.totalInvested} ₪)</span>
+                    </div>
+                    <div style="font-weight:bold; color:var(--accent);" id="player-cashout-total-${p.id}">${getPlayerCashOut(p)} ₪</div>
+                </div>
+                <div class="chip-count-grid">
+                    ${state.chipTypes.map(c => `
+                        <div class="chip-count-item">
+                            <span class="chip-dot" style="background:${c.color};"></span>
+                            <label>${c.name} (${c.value}₪)</label>
+                            <input type="number" min="0" placeholder="0" value="${p.chipCounts[c.id] || ''}" oninput="updatePlayerChipCount(${p.id}, '${c.id}', this.value)">
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+        checkBalance();
+    }
+
+    function checkBalance() {
+        const statusDiv = document.getElementById('balanceStatus');
+        const totalIn = state.players.reduce((sum, p) => sum + p.totalInvested, 0);
+        const totalOut = state.players.reduce((sum, p) => sum + getPlayerCashOut(p), 0);
+        const diff = Math.round((totalOut - totalIn) * 100) / 100;
+        if (totalIn === 0) { statusDiv.innerHTML = ''; return; }
+        if (Math.abs(diff) < 0.01) {
+            statusDiv.innerHTML = `<div class="alert-box alert-success">✅ הקופה מאוזנת בול! (${totalOut} ₪)</div>`;
+        } else if (diff > 0) {
+            statusDiv.innerHTML = `<div class="alert-box alert-error">⚠️ עודף של ${diff} ₪ בספירה</div>`;
+        } else {
+            statusDiv.innerHTML = `<div class="alert-box alert-error">⚠️ חסרים ${Math.abs(diff)} ₪ בקופה</div>`;
+        }
+    }
+
+    let lastSummaryText = "";
+
+    function calculateSettlement() {
+        if (state.players.length < 2) return alert("צריך לפחות 2 שחקנים");
+        const tbody = document.getElementById('summaryTableBody');
+        let debtors = [], creditors = [];
+
+        tbody.innerHTML = state.players.map(p => {
+            const out = getPlayerCashOut(p);
+            const net = Math.round((out - p.totalInvested) * 100) / 100;
+            if (net < -0.01) debtors.push({ name: p.name, amount: Math.abs(net) });
+            if (net > 0.01) creditors.push({ name: p.name, amount: net });
+
+            let netClass = net > 0 ? 'profit-pos' : (net < 0 ? 'profit-neg' : 'profit-zero');
+            let netLabel = net > 0 ? `+${net} ₪` : `${net} ₪`;
+            return `<tr><td><strong>${p.name}</strong></td><td>${p.buyInsCount} (${p.totalInvested}₪)</td><td>${out} ₪</td><td class="${netClass}">${netLabel}</td></tr>`;
+        }).join('');
+
+        debtors.sort((a, b) => b.amount - a.amount);
+        creditors.sort((a, b) => b.amount - a.amount);
+
+        let transactions = [];
+        let i = 0, j = 0;
+        while (i < debtors.length && j < creditors.length) {
+            let amount = Math.round(Math.min(debtors[i].amount, creditors[j].amount) * 100) / 100;
+            if (amount > 0) transactions.push(`👉 <strong>${debtors[i].name}</strong> מעביר/ה <strong>${amount} ₪</strong> ל-<strong>${creditors[j].name}</strong>`);
+            debtors[i].amount -= amount;
+            creditors[j].amount -= amount;
+            if (debtors[i].amount < 0.01) i++;
+            if (creditors[j].amount < 0.01) j++;
+        }
+
+        const resultsDiv = document.getElementById('settlementResults');
+        document.getElementById('settlementCard').style.display = 'block';
+        resultsDiv.innerHTML = transactions.length === 0
+            ? `<div class="settlement-item">כולם יצאו על האפס!</div>`
+            : transactions.map(t => `<div class="settlement-item">${t}</div>`).join('');
+
+        const totalPot = state.players.reduce((sum, p) => sum + p.totalInvested, 0);
+        let text = `♠️ *סיכום ערב פוקר* (קופה: ${totalPot} ₪)\n\n`;
+        state.players.forEach(p => {
+            const out = getPlayerCashOut(p);
+            const net = Math.round((out - p.totalInvested) * 100) / 100;
+            text += `• *${p.name}*: ${net > 0 ? '+' : ''}${net} ₪ (${p.buyInsCount} כניסות)\n`;
+        });
+        text += `\n*העברות ביט / פייבוקס:*\n`;
+        transactions.forEach(t => { text += t.replace(/<[^>]*>?/gm, '') + '\n'; });
+        lastSummaryText = text;
+    }
+
+    function copySummary() {
+        navigator.clipboard.writeText(lastSummaryText).then(() => alert("הסיכום הועתק לוואטסאפ!"));
+    }
+
+    function saveSessionToHistory() {
+        if (state.players.length === 0) return;
+        const dateStr = new Date().toLocaleDateString('he-IL');
+        const totalPot = state.players.reduce((sum, p) => sum + p.totalInvested, 0);
+        const results = state.players.map(p => ({
+            name: p.name,
+            invested: p.totalInvested,
+            cashout: getPlayerCashOut(p),
+            net: Math.round((getPlayerCashOut(p) - p.totalInvested) * 100) / 100
+        }));
+
+        state.history.unshift({ id: Date.now(), date: dateStr, pot: totalPot, results });
+        saveState();
+        renderLeaderboardAndHistory();
+        alert("הערב נשמר בהצלחה בטבלת המובילים ובהיסטוריה!");
+    }
+
+    function clearHistory() {
+        if (!confirm("למחוק את כל היסטוריית המשחקים?")) return;
+        state.history = [];
+        saveState();
+        renderLeaderboardAndHistory();
+    }
+
+    function renderLeaderboardAndHistory() {
+        const lbDiv = document.getElementById('leaderboardContainer');
+        const histDiv = document.getElementById('historyListContainer');
+
+        if (!state.history || state.history.length === 0) {
+            lbDiv.innerHTML = `<div style="color:var(--text-muted); font-size:0.85rem;">עדיין לא נשמרו ערבים. בסוף משחק לחץ "שמור בהיסטוריה".</div>`;
+            histDiv.innerHTML = `<div style="color:var(--text-muted); font-size:0.85rem;">אין היסטוריה להצגה.</div>`;
+            return;
+        }
+
+        const statsMap = {};
+        state.history.forEach(session => {
+            session.results.forEach(r => {
+                if (!statsMap[r.name]) statsMap[r.name] = { games: 0, wins: 0, totalNet: 0 };
+                statsMap[r.name].games += 1;
+                if (r.net > 0) statsMap[r.name].wins += 1;
+                statsMap[r.name].totalNet = Math.round((statsMap[r.name].totalNet + r.net) * 100) / 100;
+            });
+        });
+
+        const ranked = Object.entries(statsMap).map(([name, s]) => ({
+            name,
+            games: s.games,
+            winRate: Math.round((s.wins / s.games) * 100),
+            avg: Math.round((s.totalNet / s.games) * 10) / 10,
+            totalNet: s.totalNet
+        })).sort((a, b) => b.totalNet - a.totalNet);
+
+        lbDiv.innerHTML = `
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>שחקן</th>
+                        <th>ערבים</th>
+                        <th>ממוצע</th>
+                        <th>רווח כולל</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${ranked.map((r, idx) => `
+                        <tr>
+                            <td>${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1}</td>
+                            <td><strong>${r.name}</strong> <span style="font-size:0.72rem; color:var(--text-muted);">(${r.winRate}% נצ')</span></td>
+                            <td>${r.games}</td>
+                            <td class="${r.avg >= 0 ? 'profit-pos' : 'profit-neg'}">${r.avg > 0 ? '+' : ''}${r.avg}₪</td>
+                            <td class="${r.totalNet >= 0 ? 'profit-pos' : 'profit-neg'}">${r.totalNet > 0 ? '+' : ''}${r.totalNet}₪</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+
+        histDiv.innerHTML = state.history.slice(0, 10).map(h => `
+            <div style="background:var(--bg); padding:10px; border-radius:8px; margin-bottom:8px; border:1px solid var(--card-light); font-size:0.84rem;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px; color:var(--text-muted);">
+                    <span>📅 ${h.date}</span>
+                    <span>קופה: ${h.pot} ₪</span>
+                </div>
+                <div>${h.results.map(r => `<span style="margin-left:8px;">${r.name}: <strong class="${r.net >= 0 ? 'profit-pos' : 'profit-neg'}">${r.net > 0 ? '+' : ''}${r.net}₪</strong></span>`).join('')}</div>
+            </div>
+        `).join('');
+    }
+
+    /* =========================================================================
+       2. מנוע טבלאות GTO / PTO בעברית + תצוגת שולחן
+    ========================================================================= */
+    const RANKS = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2'];
+
+    function getHandLabel(row, col) {
+        if (row === col) return RANKS[row] + RANKS[col];
+        if (row < col) return RANKS[row] + RANKS[col] + 's';
+        return RANKS[col] + RANKS[row] + 'o';
+    }
+
+    // ניקוד חוזק יד (0 עד 100) לבניית טווחים מדויקים
+    function getHandStrengthScore(row, col) {
+        const r1 = 14 - row; // 14 = A
+        const r2 = 14 - col;
+        const high = Math.max(r1, r2);
+        const low = Math.min(r1, r2);
+        const isPair = row === col;
+        const isSuited = row < col;
+        const gap = high - low;
+
+        if (isPair) return 55 + high * 3.2; // AA=99.8, 22=61.4
+        let score = high * 3.4 + low * 1.9;
+        if (isSuited) score += 7.5;
+        if (gap === 1) score += 4.5;
+        else if (gap === 2) score += 2.5;
+        else if (gap >= 4) score -= 4;
+        if (high === 14 && isSuited) score += 5; // Axs
+        return score;
+    }
+
+    let gtoState = {
+        type: 'GTO',      // GTO or PTO
+        source: 'builtin',// builtin or custom
+        stack: '100bb',
+        scenario: 'open', // open, vs_raise, vs_3bet
+        tableSize: 6,     // 6, 8, 9
+        position: 'BTN'
+    };
+
+    const tableConfigs = {
+        6: {
+            positions: ['LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
+            coords: [
+                { pos: 'LJ', top: '4px', left: '22%' },
+                { pos: 'HJ', top: '4px', left: '52%' },
+                { pos: 'CO', top: '14px', right: '10%' },
+                { pos: 'BTN', bottom: '14px', right: '10%', dealer: true },
+                { pos: 'SB', bottom: '4px', left: '52%' },
+                { pos: 'BB', bottom: '4px', left: '22%' }
+            ]
+        },
+        8: {
+            positions: ['UTG', 'UTG+1', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
+            coords: [
+                { pos: 'UTG', bottom: '2px', left: '44%' },
+                { pos: 'UTG+1', bottom: '12px', left: '14%' },
+                { pos: 'LJ', top: '52px', left: '2px' },
+                { pos: 'HJ', top: '6px', left: '18%' },
+                { pos: 'CO', top: '2px', left: '46%' },
+                { pos: 'BTN', top: '10px', right: '14%', dealer: true },
+                { pos: 'SB', top: '52px', right: '2px' },
+                { pos: 'BB', bottom: '12px', right: '14%' }
+            ]
+        },
+        9: {
+            positions: ['EP1', 'EP2', 'EP3', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
+            coords: [
+                { pos: 'EP1', bottom: '2px', left: '44%' },
+                { pos: 'EP2', bottom: '12px', left: '14%' },
+                { pos: 'EP3', top: '54px', left: '2px' },
+                { pos: 'LJ', top: '8px', left: '14%' },
+                { pos: 'HJ', top: '2px', left: '36%' },
+                { pos: 'CO', top: '2px', left: '58%' },
+                { pos: 'BTN', top: '10px', right: '10%', dealer: true },
+                { pos: 'SB', top: '54px', right: '2px' },
+                { pos: 'BB', bottom: '12px', right: '14%' }
+            ]
+        }
+    };
+
+    function getCellFrequencies(row, col) {
+        const hand = getHandLabel(row, col);
+        const key = `${gtoState.tableSize}_${gtoState.position}_${gtoState.scenario}`;
+
+        if (gtoState.source === 'custom') {
+            const saved = state.customRanges[key]?.[hand];
+            if (saved) return saved;
+            return { raise: 0, call: 0, fold: 100 };
+        }
+
+        const score = getHandStrengthScore(row, col);
+        const posTightness = {
+            'EP1': 76, 'UTG': 75, 'EP2': 74, 'UTG+1': 73, 'EP3': 72,
+            'LJ': 70, 'HJ': 67, 'CO': 63, 'BTN': 56, 'SB': 58, 'BB': 54
+        }[gtoState.position] || 65;
+
+        const stackAdj = gtoState.stack === '20bb' ? 4 : (gtoState.stack === '40bb' ? 2 : 0);
+        const threshold = posTightness + stackAdj;
+
+        let raise = 0, call = 0;
+
+        if (gtoState.scenario === 'open') {
+            if (gtoState.position === 'BB') {
+                // BB לא פותח אלא בודק אופציה
+                raise = score > 76 ? 100 : 0;
+                call = score <= 76 ? 100 : 0;
+            } else if (score >= threshold + 3) {
+                raise = 100;
+            } else if (score >= threshold - 2.5) {
+                if (gtoState.type === 'PTO') {
+                    raise = score >= threshold ? 100 : 0;
+                } else {
+                    raise = Math.round(((score - (threshold - 2.5)) / 5.5) * 100);
+                }
+            }
+        } else if (gtoState.scenario === 'vs_raise') {
+            if (score >= threshold + 11) {
+                raise = 100; // 3-Bet
+            } else if (score >= threshold + 6) {
+                if (gtoState.type === 'PTO') {
+                    raise = 50; call = 50;
+                } else {
+                    raise = 65; call = 35;
+                }
+            } else if (score >= threshold - 4 && (gtoState.position === 'BB' || gtoState.position === 'BTN' || gtoState.position === 'CO')) {
+                call = gtoState.type === 'PTO' ? 100 : 80;
+            }
+        } else if (gtoState.scenario === 'vs_3bet') {
+            if (score >= 85) {
+                raise = 100; // 4-Bet (QQ+, AK)
+            } else if (score >= 76) {
+                call = 100;
+            } else if (score >= 72 && gtoState.type === 'GTO') {
+                raise = 35; call = 40; // 4-Bet bluff / call
+            }
+        }
+
+        const fold = Math.max(0, 100 - raise - call);
+        return { raise, call, fold };
+    }
+
+    function setGtoType(t) {
+        gtoState.type = t;
+        document.getElementById('btnTypePTO').classList.toggle('active', t === 'PTO');
+        document.getElementById('btnTypeGTO').classList.toggle('active', t === 'GTO');
+        renderGtoView();
+    }
+
+    function setGtoSource(src) {
+        gtoState.source = src;
+        document.getElementById('srcBuiltIn').classList.toggle('active', src === 'builtin');
+        document.getElementById('srcCustom').classList.toggle('active', src === 'custom');
+        renderGtoView();
+    }
+
+    function setGtoStack(st, btn) {
+        gtoState.stack = st;
+        document.querySelectorAll('#stackSelector .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderGtoView();
+    }
+
+    function setGtoScenario(sc, btn) {
+        gtoState.scenario = sc;
+        document.querySelectorAll('#scenarioSelector .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderGtoView();
+    }
+
+    function setTableSize(size, btn) {
+        gtoState.tableSize = size;
+        document.querySelectorAll('#tableSizeSelector .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (!tableConfigs[size].positions.includes(gtoState.position)) {
+            gtoState.position = 'BTN';
+        }
+        renderGtoView();
+    }
+
+    function selectGtoPosition(pos) {
+        gtoState.position = pos;
+        renderGtoView();
+    }
+
+    function handleCellClick(row, col) {
+        const hand = getHandLabel(row, col);
+        const key = `${gtoState.tableSize}_${gtoState.position}_${gtoState.scenario}`;
+
+        if (gtoState.source === 'custom') {
+            if (!state.customRanges[key]) state.customRanges[key] = {};
+            const cur = state.customRanges[key][hand] || { raise: 0, call: 0, fold: 100 };
+            // סבב לחיצות: קיפול -> העלאה -> השוואה -> קיפול
+            if (cur.fold === 100) state.customRanges[key][hand] = { raise: 100, call: 0, fold: 0 };
+            else if (cur.raise === 100) state.customRanges[key][hand] = { raise: 0, call: 100, fold: 0 };
+            else state.customRanges[key][hand] = { raise: 0, call: 0, fold: 100 };
+            localStorage.setItem('pokerNightProState_v2', JSON.stringify(state));
+            renderGtoView();
+        }
+
+        const freq = getCellFrequencies(row, col);
+        document.getElementById('handDetailBox').innerHTML = `
+            <strong>${hand}</strong> (${gtoState.position}): 
+            <span style="color:#ef4444;">העלאה ${freq.raise}%</span> | 
+            <span style="color:#10b981;">השוואה ${freq.call}%</span> | 
+            <span style="color:#94a3b8;">קיפול ${freq.fold}%</span>
+        `;
+    }
+
+    function renderGtoView() {
+        const scenNames = { 'open': 'פתיחה (Open)', 'vs_raise': 'מול העלאה', 'vs_3bet': 'מול 3-Bet' };
+        document.getElementById('gtoHeaderTitle').innerText = `${scenNames[gtoState.scenario]} • ${gtoState.position} (${gtoState.stack})`;
+
+        // כפתורי עמדות
+        const cfg = tableConfigs[gtoState.tableSize];
+        const posWrap = document.getElementById('positionButtons');
+        posWrap.innerHTML = cfg.positions.map(p => `
+            <button class="seg-btn ${gtoState.position === p ? 'active' : ''}" onclick="selectGtoPosition('${p}')">${p}</button>
+        `).join('');
+
+        // שולחן ויזואלי
+        const tableDiv = document.getElementById('visualPokerTable');
+        tableDiv.innerHTML = `<div class="table-oval">${gtoState.tableSize} שחקנים<br>${gtoState.type} • ${gtoState.stack}</div>` +
+            cfg.coords.map(c => {
+                const stylePos = Object.entries(c).filter(([k]) => ['top','bottom','left','right'].includes(k))
+                    .map(([k,v]) => `${k}:${v}`).join(';');
+                return `<div class="seat-node ${gtoState.position === c.pos ? 'active' : ''}" style="${stylePos}" onclick="selectGtoPosition('${c.pos}')">
+                    ${c.pos}
+                    ${c.dealer ? '<span class="dealer-puck">D</span>' : ''}
+                </div>`;
+            }).join('');
+
+        // רינדור מטריצה 13x13
+        const grid = document.getElementById('gtoMatrixGrid');
+        let html = '';
+        let totalCombos = 0, raiseCombos = 0, callCombos = 0;
+
+        for (let r = 0; r < 13; r++) {
+            for (let c = 0; c < 13; c++) {
+                const hand = getHandLabel(r, c);
+                const freq = getCellFrequencies(r, c);
+                const combos = r === c ? 6 : (r < c ? 4 : 12);
+                totalCombos += combos;
+                raiseCombos += combos * (freq.raise / 100);
+                callCombos += combos * (freq.call / 100);
+
+                // צביעה לפי אחוזים (משמאל לימין: אדום, ירוק, אפור)
+                const p1 = freq.raise;
+                const p2 = freq.raise + freq.call;
+                const bg = `linear-gradient(90deg, #ef4444 0% ${p1}%, #10b981 ${p1}% ${p2}%, #334155 ${p2}% 100%)`;
+
+                html += `<div class="hand-cell" style="background:${bg};" onclick="handleCellClick(${r},${c})">${hand}</div>`;
+            }
+        }
+        grid.innerHTML = html;
+
+        const rPct = Math.round((raiseCombos / totalCombos) * 1000) / 10;
+        const cPct = Math.round((callCombos / totalCombos) * 1000) / 10;
+        const fPct = Math.max(0, Math.round((100 - rPct - cPct) * 10) / 10);
+
+        document.getElementById('pctRaise').innerText = `${rPct}%`;
+        document.getElementById('pctCall').innerText = `${cPct}%`;
+        document.getElementById('pctFold').innerText = `${fPct}%`;
+    }
+
+    /* =========================================================================
+       3. מחשבון סיכויים (Monte Carlo Odds / Equity Calculator)
+    ========================================================================= */
+    const SUITS = [
+        { code: 's', sym: '♠', cls: 'suit-s' },
+        { code: 'h', sym: '♥', cls: 'suit-h' },
+        { code: 'd', sym: '♦', cls: 'suit-d' },
+        { code: 'c', sym: '♣', cls: 'suit-c' }
+    ];
+
+    let oddsState = {
+        board: [null, null, null, null, null],
+        hero: [null, null],
+        villain: [null, null],
+        villainMode: 'cards', // 'cards' or 'range'
+        activeSlot: { group: 'hero', index: 0 }
+    };
+
+    function formatCardHtml(cardStr) {
+        if (!cardStr) return '?';
+        const rank = cardStr.slice(0, -1);
+        const sCode = cardStr.slice(-1);
+        const sObj = SUITS.find(s => s.code === sCode);
+        return `<span class="${sObj.cls}">${rank}<br>${sObj.sym}</span>`;
+    }
+
+    function selectOddsSlot(group, index) {
+        oddsState.activeSlot = { group, index };
+        // לחיצה על קלף קיים מנקה אותו
+        if (oddsState[group][index]) {
+            oddsState[group][index] = null;
+        }
+        renderOddsView();
+    }
+
+    function pickCardFromDeck(cardStr) {
+        const { group, index } = oddsState.activeSlot;
+        oddsState[group][index] = cardStr;
+
+        // קידום אוטומטי למשבצת הריקה הבאה
+        if (group === 'hero' && index === 0) oddsState.activeSlot = { group: 'hero', index: 1 };
+        else if (group === 'hero' && index === 1) {
+            oddsState.activeSlot = oddsState.villainMode === 'cards' ? { group: 'villain', index: 0 } : { group: 'board', index: 0 };
+        } else if (group === 'villain' && index === 0) oddsState.activeSlot = { group: 'villain', index: 1 };
+        else if (group === 'villain' && index === 1) oddsState.activeSlot = { group: 'board', index: 0 };
+        else if (group === 'board' && index < 4) oddsState.activeSlot = { group: 'board', index: index + 1 };
+
+        renderOddsView();
+    }
+
+    function setVillainMode(mode) {
+        oddsState.villainMode = mode;
+        document.getElementById('oddsModeCards').classList.toggle('active', mode === 'cards');
+        document.getElementById('oddsModeRange').classList.toggle('active', mode === 'range');
+        document.getElementById('deckPickerWrap').style.display = mode === 'cards' ? 'block' : 'none';
+        document.getElementById('villainRangePickerWrap').style.display = mode === 'range' ? 'block' : 'none';
+        document.getElementById('villainModeLabel').innerText = mode === 'cards' ? 'קלפים ספציפיים' : 'טווח ידיים שלם (Range)';
+        renderOddsView();
+    }
+
+    function clearOddsBoard() {
+        oddsState.board = [null, null, null, null, null];
+        oddsState.hero = [null, null];
+        oddsState.villain = [null, null];
+        oddsState.activeSlot = { group: 'hero', index: 0 };
+        document.getElementById('equityResultBox').style.display = 'none';
+        renderOddsView();
+    }
+
+    function dealRandomFlop() {
+        const used = new Set([...oddsState.hero, ...oddsState.villain].filter(Boolean));
+        const deck = [];
+        RANKS.forEach(r => SUITS.forEach(s => {
+            const c = r + s.code;
+            if (!used.has(c)) deck.push(c);
+        }));
+        deck.sort(() => Math.random() - 0.5);
+        oddsState.board = [deck[0], deck[1], deck[2], null, null];
+        renderOddsView();
+    }
+
+    function getVillainRangeHands() {
+        const preset = document.getElementById('villainRangeSelect')?.value || 'BTN_open';
+        const thresholds = { 'LJ_open': 70, 'HJ_open': 67, 'CO_open': 63, 'BTN_open': 56, 'BB_defend': 53, '3BET_tight': 82 };
+        const minScore = thresholds[preset] || 60;
+        const allowed = new Set();
+        for (let r = 0; r < 13; r++) {
+            for (let c = 0; c < 13; c++) {
+                if (getHandStrengthScore(r, c) >= minScore) allowed.add(getHandLabel(r, c));
+            }
+        }
+        return allowed;
+    }
+
+    function updateVillainMiniRange() {
+        const allowed = getVillainRangeHands();
+        const mini = document.getElementById('villainMiniGrid');
+        if (!mini) return;
+        let html = '';
+        for (let r = 0; r < 13; r++) {
+            for (let c = 0; c < 13; c++) {
+                const h = getHandLabel(r, c);
+                const active = allowed.has(h);
+                html += `<div class="hand-cell" style="background:${active ? '#ef4444' : '#334155'}; font-size:0.5rem;">${h}</div>`;
+            }
+        }
+        mini.innerHTML = html;
+    }
+
+    function renderOddsView() {
+        const usedCards = new Set([...oddsState.board, ...oddsState.hero, ...(oddsState.villainMode === 'cards' ? oddsState.villain : [])].filter(Boolean));
+
+        // Board
+        document.getElementById('boardSlots').innerHTML = oddsState.board.map((c, idx) => {
+            const isTarget = oddsState.activeSlot.group === 'board' && oddsState.activeSlot.index === idx;
+            return `<div class="card-slot ${c ? '' : 'empty'} ${isTarget ? 'selected-target' : ''}" onclick="selectOddsSlot('board', ${idx})">${formatCardHtml(c)}</div>`;
+        }).join('');
+
+        // Hero
+        document.getElementById('heroSlots').innerHTML = oddsState.hero.map((c, idx) => {
+            const isTarget = oddsState.activeSlot.group === 'hero' && oddsState.activeSlot.index === idx;
+            return `<div class="card-slot ${c ? '' : 'empty'} ${isTarget ? 'selected-target' : ''}" onclick="selectOddsSlot('hero', ${idx})">${formatCardHtml(c)}</div>`;
+        }).join('');
+
+        // Villain
+        const vWrap = document.getElementById('villainSlotsWrap');
+        if (oddsState.villainMode === 'cards') {
+            vWrap.innerHTML = oddsState.villain.map((c, idx) => {
+                const isTarget = oddsState.activeSlot.group === 'villain' && oddsState.activeSlot.index === idx;
+                return `<div class="card-slot ${c ? '' : 'empty'} ${isTarget ? 'selected-target' : ''}" onclick="selectOddsSlot('villain', ${idx})">${formatCardHtml(c)}</div>`;
+            }).join('');
+        } else {
+            vWrap.innerHTML = `<div style="background:rgba(239,68,68,0.2); border:1px solid var(--danger); color:#fca5a5; padding:8px 12px; border-radius:8px; font-size:0.82rem; font-weight:bold;">Range פעיל</div>`;
+            updateVillainMiniRange();
+        }
+
+        // Deck 52
+        const deckGrid = document.getElementById('deckGrid');
+        let deckHtml = '';
+        SUITS.forEach(s => {
+            RANKS.forEach(r => {
+                const code = r + s.code;
+                const isUsed = usedCards.has(code);
+                deckHtml += `<div class="deck-card ${s.cls} ${isUsed ? 'used' : ''}" onclick="pickCardFromDeck('${code}')">${r === 'T' ? '10' : r}<br>${s.sym}</div>`;
+            });
+        });
+        deckGrid.innerHTML = deckHtml;
+    }
+
+    // מעריך חוזק יד של 7 קלפים (Poker Hand Evaluator)
+    const RANK_VAL = { '2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'T':10,'J':11,'Q':12,'K':13,'A':14 };
+
+    function evaluate7Cards(cards) {
+        const vals = cards.map(c => RANK_VAL[c[0]]).sort((a, b) => b - a);
+        const suits = cards.map(c => c[1]);
+        const suitCounts = {};
+        suits.forEach((s, i) => {
+            if (!suitCounts[s]) suitCounts[s] = [];
+            suitCounts[s].push(vals[i]);
+        });
+
+        let flushVals = null;
+        for (const s in suitCounts) {
+            if (suitCounts[s].length >= 5) flushVals = suitCounts[s];
+        }
+
+        function getStraightHigh(vList) {
+            const uniq = [...new Set(vList)];
+            if (uniq.includes(14)) uniq.push(1);
+            let streak = 1;
+            for (let i = 0; i < uniq.length - 1; i++) {
+                if (uniq[i] - 1 === uniq[i + 1]) {
+                    streak++;
+                    if (streak >= 5) return uniq[i - 3];
+                } else streak = 1;
+            }
+            return 0;
+        }
+
+        if (flushVals) {
+            const sf = getStraightHigh(flushVals);
+            if (sf) return 8000000 + sf;
+        }
+
+        const counts = {};
+        vals.forEach(v => counts[v] = (counts[v] || 0) + 1);
+        const groups = Object.entries(counts).map(([v, c]) => ({ v: +v, c }))
+            .sort((a, b) => b.c - a.c || b.v - a.v);
+
+        if (groups[0].c === 4) return 7000000 + groups[0].v * 15 + groups[1].v;
+        if (groups[0].c === 3 && groups[1]?.c >= 2) return 6000000 + groups[0].v * 15 + groups[1].v;
+        if (flushVals) return 5000000 + flushVals[0]*10000 + flushVals[1]*1000 + flushVals[2]*100 + flushVals[3]*10 + flushVals[4];
+        const st = getStraightHigh(vals);
+        if (st) return 4000000 + st;
+        if (groups[0].c === 3) return 3000000 + groups[0].v * 300 + groups[1].v * 15 + groups[2].v;
+        if (groups[0].c === 2 && groups[1]?.c === 2) return 2000000 + groups[0].v * 300 + groups[1].v * 15 + groups[2].v;
+        if (groups[0].c === 2) return 1000000 + groups[0].v * 4000 + groups[1].v * 250 + groups[2].v * 15 + groups[3].v;
+        return vals[0]*40000 + vals[1]*2500 + vals[2]*150 + vals[3]*10 + vals[4];
+    }
+
+    function cardsToComboLabel(c1, c2) {
+        const v1 = RANK_VAL[c1[0]], v2 = RANK_VAL[c2[0]];
+        const r1 = v1 >= v2 ? c1[0] : c2[0];
+        const r2 = v1 >= v2 ? c2[0] : c1[0];
+        if (r1 === r2) return r1 + r2;
+        return r1 + r2 + (c1[1] === c2[1] ? 's' : 'o');
+    }
+
+    function calculateEquity() {
+        if (!oddsState.hero[0] || !oddsState.hero[1]) {
+            return alert("בחר קודם 2 קלפים ל-Hero (היד שלך)");
+        }
+        if (oddsState.villainMode === 'cards' && (!oddsState.villain[0] || !oddsState.villain[1])) {
+            return alert("בחר 2 קלפים ליריב או עבור למצב Range");
+        }
+
+        const fixedBoard = oddsState.board.filter(Boolean);
+        const neededBoard = 5 - fixedBoard.length;
+        const knownUsed = new Set([...oddsState.hero, ...fixedBoard, ...(oddsState.villainMode === 'cards' ? oddsState.villain : [])]);
+
+        const baseDeck = [];
+        RANKS.forEach(r => SUITS.forEach(s => {
+            const c = r + s.code;
+            if (!knownUsed.has(c)) baseDeck.push(c);
+        }));
+
+        const allowedRange = oddsState.villainMode === 'range' ? getVillainRangeHands() : null;
+        let wins = 0, ties = 0, iterations = 0;
+        const targetSims = 3500;
+
+        for (let sim = 0; sim < targetSims; sim++) {
+            // שליפה אקראית מהירה (Fisher-Yates חלקי)
+            const arr = baseDeck.slice();
+            const draws = neededBoard + (oddsState.villainMode === 'range' ? 2 : 0);
+            for (let k = 0; k < draws; k++) {
+                const randIdx = k + Math.floor(Math.random() * (arr.length - k));
+                const tmp = arr[k]; arr[k] = arr[randIdx]; arr[randIdx] = tmp;
+            }
+
+            let vCards;
+            let boardOffset = 0;
+            if (oddsState.villainMode === 'cards') {
+                vCards = oddsState.villain;
+            } else {
+                vCards = [arr[0], arr[1]];
+                if (!allowedRange.has(cardsToComboLabel(vCards[0], vCards[1]))) continue;
+                boardOffset = 2;
+            }
+
+            const fullBoard = fixedBoard.concat(arr.slice(boardOffset, boardOffset + neededBoard));
+            const heroScore = evaluate7Cards([...oddsState.hero, ...fullBoard]);
+            const villainScore = evaluate7Cards([...vCards, ...fullBoard]);
+
+            if (heroScore > villainScore) wins++;
+            else if (heroScore === villainScore) ties++;
+            iterations++;
+        }
+
+        if (iterations === 0) return alert("לא נמצאו קומבינציות תקינות בטווח שנבחר");
+
+        const winPct = Math.round((wins / iterations) * 1000) / 10;
+        const tiePct = Math.round((ties / iterations) * 1000) / 10;
+        const losePct = Math.max(0, Math.round((100 - winPct - tiePct) * 10) / 10);
+
+        document.getElementById('equityResultBox').style.display = 'block';
+        document.getElementById('heroEqText').innerText = `Hero: ${winPct}%`;
+        document.getElementById('tieEqText').innerText = `תיקו: ${tiePct}%`;
+        document.getElementById('villainEqText').innerText = `Villain: ${losePct}%`;
+        document.getElementById('heroEqBar').style.width = `${winPct}%`;
+        document.getElementById('tieEqBar').style.width = `${tiePct}%`;
+        document.getElementById('simDetailsText').innerText = `חושב על בסיס ${iterations.toLocaleString()} הרצות`;
+    }
+
+    // אתחול ראשוני
+    renderAll();
+    renderGtoView();
+    renderOddsView();
+</script>
+
+</body>
+</html>
